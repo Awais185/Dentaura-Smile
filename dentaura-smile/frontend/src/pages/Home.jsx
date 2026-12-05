@@ -117,7 +117,7 @@ export default function Home() {
           <div className="ritual-box active"><h4>Complete Duo</h4><span>COMING SOON</span></div>
         </div>
         <p style={{fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2rem'}}>
-          Questions before the launch? Write to us at <a href="mailto:hello@dentaurasmile.com" style={{color: 'var(--green-dark)', textDecoration: 'underline'}}>hello@dentaurasmile.com</a>
+          {/* Questions before the launch? Write to us at <a href="mailto:hello@dentaurasmile.com" style={{color: 'var(--green-dark)', textDecoration: 'underline'}}>hello@dentaurasmile.com</a> */}
         </p>
       </section>
     </div>
