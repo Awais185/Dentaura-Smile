@@ -98,7 +98,9 @@ export default function Home() {
           </div>
           <div className="ritual-card">
             <h3>The Dentaura Ritual</h3>
-            <p>Dip a wet soft-bristle brush into the powder, brush for 2 minutes, covering all surfaces, then rinse thoroughly. Follow with a thin layer of the gel along the gumline at night.</p>
+            <p>Dip a wet, soft-bristle toothbrush into the powder and gently brush all tooth surfaces for 2 minutes.
+             Rinse your mouth thoroughly with water to clear away any residue.
+              Follow up with your herbal toothpaste for complete daily protection and lasting freshness.</p>
             <Link to="/products" className="btn-gold-outline">ORDER YOUR SET</Link>
           </div>
         </div>
@@ -110,10 +112,10 @@ export default function Home() {
       {/* BEGIN RITUAL */}
       <section className="begin-ritual">
         <h2>Begin Your Ritual</h2>
-        <p>The Healing Powder, the Protection Gel, and the complete duo are launching soon. Write to us and we'll tell you the moment they're available.</p>
+        <p>The Healing Powder, the Herbal Toothpaste, and the complete duo are launching soon. Write to us and we'll tell you the moment they're available.</p>
         <div className="ritual-cards">
           <div className="ritual-box"><h4>Powder</h4><span>COMING SOON</span></div>
-          <div className="ritual-box"><h4>Gel</h4><span>COMING SOON</span></div>
+          <div className="ritual-box"><h4>Herbal Toothpaste</h4><span>COMING SOON</span></div>
           <div className="ritual-box active"><h4>Complete Duo</h4><span>COMING SOON</span></div>
         </div>
         <p style={{fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '2rem'}}>
