@@ -1,73 +1,32 @@
-const API_ORIGIN = process.env.API_ORIGIN || "http://130.210.64.150:8000";
-const REQUEST_HOP_BY_HOP_HEADERS = [
-  "connection",
-  "host",
-  "keep-alive",
-  "proxy-authenticate",
-  "proxy-authorization",
-  "te",
-  "trailer",
-  "transfer-encoding",
-  "upgrade",
-];
-const RESPONSE_HOP_BY_HOP_HEADERS = [
-  ...REQUEST_HOP_BY_HOP_HEADERS,
-  "content-encoding",
-  "content-length",
-];
-
 export const config = {
-  api: {
-    bodyParser: false,
-  },
+  api: { bodyParser: false }
 };
 
-async function readRequestBody(request) {
-  const chunks = [];
-  for await (const chunk of request) {
-    chunks.push(Buffer.from(chunk));
-  }
-  return Buffer.concat(chunks);
-}
-
-export default async function handler(request, response) {
-  const incomingUrl = new URL(request.url || "/", "http://vercel.local");
+export default async function handler(req, res) {
+  const API_ORIGIN = process.env.API_ORIGIN || "http://130.210.64.150:8000";
+  
+  const incomingUrl = new URL(req.url || "/", "http://vercel.local");
   const apiPath = incomingUrl.pathname.replace(/^\/api(?=\/|$)/, "");
   const targetUrl = new URL(`/api${apiPath}`, API_ORIGIN);
   targetUrl.search = incomingUrl.search;
 
-  const headers = new Headers(request.headers);
-  for (const header of REQUEST_HOP_BY_HOP_HEADERS) {
-    headers.delete(header);
-  }
-  headers.delete("content-length");
-
   try {
-    const upstreamResponse = await fetch(targetUrl, {
-      method: request.method,
-      headers,
-      body: ["GET", "HEAD"].includes(request.method)
-        ? undefined
-        : await readRequestBody(request),
+    const upstream = await fetch(targetUrl, {
+      method: req.method,
+      headers: req.headers,
+      body: ["GET", "HEAD"].includes(req.method) ? undefined : req,
     });
 
-    response.statusCode = upstreamResponse.status;
-    upstreamResponse.headers.forEach((value, name) => {
-      if (!RESPONSE_HOP_BY_HOP_HEADERS.includes(name.toLowerCase())) {
-        response.setHeader(name, value);
+    res.status(upstream.status);
+    upstream.headers.forEach((value, key) => {
+      if (key.toLowerCase() !== "content-encoding" && key.toLowerCase() !== "content-length") {
+        res.setHeader(key, value);
       }
     });
 
-    const cookies = upstreamResponse.headers.getSetCookie?.();
-    if (cookies?.length) {
-      response.setHeader("set-cookie", cookies);
-    }
-
-    response.end(Buffer.from(await upstreamResponse.arrayBuffer()));
-  } catch (error) {
-    console.error("API proxy request failed", error);
-    response.statusCode = 502;
-    response.setHeader("content-type", "application/json");
-    response.end(JSON.stringify({ error: "API upstream unavailable" }));
+    const body = Buffer.from(await upstream.arrayBuffer());
+    res.end(body);
+  } catch (err) {
+    res.status(502).json({ error: "API upstream unavailable" });
   }
 }
