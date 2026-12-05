@@ -16,6 +16,37 @@ const api = axios.create({
   withCredentials: true,
 });
 
+const backendOrigin = (
+  import.meta.env.VITE_API_ORIGIN || "http://130.210.64.150:8000"
+).replace(/\/+$/, "");
+
+function useSecureMediaProxy(url) {
+  const mediaPrefix = `${backendOrigin}/media/`;
+  return typeof url === "string" && url.startsWith(mediaPrefix)
+    ? url.slice(backendOrigin.length)
+    : url;
+}
+
+function rewriteImageUrls(value) {
+  if (Array.isArray(value)) {
+    value.forEach(rewriteImageUrls);
+  } else if (value && typeof value === "object") {
+    for (const [key, child] of Object.entries(value)) {
+      if (key === "image" && typeof child === "string") {
+        value[key] = useSecureMediaProxy(child);
+      } else {
+        rewriteImageUrls(child);
+      }
+    }
+  }
+  return value;
+}
+
+api.interceptors.response.use((response) => {
+  response.data = rewriteImageUrls(response.data);
+  return response;
+});
+
 const GET_CACHE_TTL_MS = 30_000;
 const MAX_GET_CACHE_ENTRIES = 100;
 const getCache = new Map();

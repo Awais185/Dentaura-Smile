@@ -36,12 +36,27 @@ export default async function handler(request, response) {
     request.query?.__dentaura_path ??
     incomingUrl.searchParams.get("__dentaura_path") ??
     "";
+  const prefixValue =
+    request.query?.__dentaura_prefix ??
+    incomingUrl.searchParams.get("__dentaura_prefix") ??
+    "api";
+  const prefix = Array.isArray(prefixValue)
+    ? prefixValue.join("/")
+    : String(prefixValue);
+
+  if (!["api", "media"].includes(prefix)) {
+    response.statusCode = 400;
+    response.end("Invalid proxy path");
+    return;
+  }
+
   const path = (Array.isArray(pathValue) ? pathValue.join("/") : String(pathValue))
     .split("/")
     .map(encodeURIComponent)
     .join("/");
-  const targetUrl = new URL(`/api/${path}`, API_ORIGIN);
+  const targetUrl = new URL(`/${prefix}/${path}`, API_ORIGIN);
   incomingUrl.searchParams.delete("__dentaura_path");
+  incomingUrl.searchParams.delete("__dentaura_prefix");
   targetUrl.search = incomingUrl.searchParams.toString();
 
   const headers = new Headers(request.headers);
