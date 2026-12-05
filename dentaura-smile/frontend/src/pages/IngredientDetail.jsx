@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import api from "../api/client";
+import { getCached } from "../api/client";
 import fallbackImage from "../media/p1.jpg";
 
 export default function IngredientDetail() {
@@ -9,7 +9,7 @@ export default function IngredientDetail() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get(`/ingredients/${slug}/`)
+    getCached(`/ingredients/${slug}/`)
       .then(r => { setIng(r.data); setLoading(false); })
       .catch(() => setLoading(false));
   }, [slug]);

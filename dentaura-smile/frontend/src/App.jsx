@@ -16,7 +16,7 @@ import IngredientDetail from "./pages/IngredientDetail";
 export default function App() {
   return (
     <CartProvider>
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_relativeSplatPath: true }}>
         <Navbar />
         <main>
           <Routes>

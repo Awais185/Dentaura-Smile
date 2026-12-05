@@ -1,6 +1,14 @@
-@"
-venv/
-.venv/
-*.py
-__pycache__/
-"@ | Out-File -FilePath .gitignore -Encoding utf8
+[System.IO.File]::WriteAllLines("$PWD\.gitignore", @(
+    "venv/",
+    ".venv/",
+    "*.pyc",
+    "__pycache__/",
+    "**/__pycache__/",
+    "node_modules/",
+    "**/node_modules/",
+    "dist/",
+    "**/dist/",
+    "build/",
+    ".env",
+    ".env.*"
+))

@@ -10,7 +10,7 @@ export default function Footer() {
           <h4>Products</h4>
           <ul>
             <li><a href="/products">Healing Powder</a></li>
-            <li><a href="/products">Protection Gel</a></li>
+            <li><a href="/products">Herbal Toothpaste</a></li>
             <li><a href="/products">Bundle Sets</a></li>
             <li><a href="/products">Subscriptions</a></li>
           </ul>
@@ -18,9 +18,9 @@ export default function Footer() {
         <div className="footer-col">
           <h4>Contact</h4>
           <ul>
-            <li>Karachi, Pakistan</li>
-            <li>hello@dentaurasmile.com</li>
-            <li>+92 (300) 123 4567</li>
+            <li>Lahore, Pakistan</li>
+            {/* <li>@gmail.com</li> */}
+            <li>+92 305-4432854</li>
           </ul>
         </div>
       </div>

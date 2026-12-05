@@ -4,7 +4,7 @@ import api from "../api/client";
 import { useCart } from "../context/CartContext";
 
 export default function Checkout() {
-  const { cart, refresh } = useCart();
+  const { cart, clear } = useCart();
   const navigate = useNavigate();
   const [form, setForm] = useState({ full_name: "", email: "", phone: "", address: "", city: "", postal_code: "" });
   const [error, setError] = useState("");
@@ -17,7 +17,7 @@ export default function Checkout() {
     setError(""); setSubmitting(true);
     try {
       const { data } = await api.post("/orders/", form);
-      await refresh();
+      clear();
       navigate("/success", { state: { order: data } });
     } catch (err) {
       setError(JSON.stringify(err.response?.data || "Something went wrong"));

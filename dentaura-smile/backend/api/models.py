@@ -43,7 +43,7 @@ class Order(models.Model):
     postal_code = models.CharField(max_length=30, blank=True)
     items_snapshot = models.JSONField(default=list)
     total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    status = models.CharField(max_length=20, choices=STATUS, default="pending")
+    status = models.CharField(max_length=20, choices=STATUS, default="pending", db_index=True)
     created_at = models.DateTimeField(auto_now_add=True)
     def __str__(self):
         return f"Order #{self.id} - {self.full_name}"
@@ -63,6 +63,9 @@ class Ingredient(models.Model):
 
     class Meta:
         ordering = ["order", "id"]
+        indexes = [
+            models.Index(fields=["published", "order", "id"], name="ingredient_pub_order_idx"),
+        ]
 
     def __str__(self):
         return f"{self.number}. {self.name}"

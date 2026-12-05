@@ -9,24 +9,38 @@ from django.utils.decorators import method_decorator
 
 from .models import Ingredient
 from .serializers import IngredientSerializer
+from .cache_utils import get_cached_catalog_payload
 
 @api_view(["GET"])
 def ingredient_list(request):
-    qs = Ingredient.objects.filter(published=True)
-    return Response(IngredientSerializer(
-        qs, many=True, context={"request": request}
-    ).data)
+    def load_ingredients():
+        qs = Ingredient.objects.filter(published=True)
+        return IngredientSerializer(
+            qs, many=True, context={"request": request}
+        ).data
+
+    return Response(
+        get_cached_catalog_payload(request, 'ingredients', load_ingredients)
+    )
 
 
 @api_view(["GET"])
 def ingredient_detail(request, slug):
-    try:
-        ing = Ingredient.objects.get(slug=slug, published=True)
-    except Ingredient.DoesNotExist:
+    def load_ingredient():
+        try:
+            ing = Ingredient.objects.get(slug=slug, published=True)
+        except Ingredient.DoesNotExist:
+            return None
+        return IngredientSerializer(ing, context={"request": request}).data
+
+    payload = get_cached_catalog_payload(
+        request,
+        f'ingredient:{slug}',
+        load_ingredient,
+    )
+    if payload is None:
         return Response({"error": "Not found"}, status=404)
-    return Response(IngredientSerializer(
-        ing, context={"request": request}
-    ).data)
+    return Response(payload)
 
 def _sk(request):
     """Read session key from header (React sends it). Fall back to Django session."""
@@ -40,15 +54,21 @@ def _sk(request):
 
 @api_view(["GET"])
 def product_list(request):
-    qs = Product.objects.select_related("category").all()
-    return Response(ProductSerializer(
-        qs, many=True, context={"request": request}
-    ).data)
+    def load_products():
+        qs = Product.objects.select_related("category").all()
+        return ProductSerializer(
+            qs, many=True, context={"request": request}
+        ).data
+
+    return Response(get_cached_catalog_payload(request, 'products', load_products))
 
 
 @api_view(["GET"])
 def category_list(request):
-    return Response(CategorySerializer(Category.objects.all(), many=True).data)
+    def load_categories():
+        return CategorySerializer(Category.objects.all(), many=True).data
+
+    return Response(get_cached_catalog_payload(request, 'categories', load_categories))
 
 
 @api_view(["GET"])

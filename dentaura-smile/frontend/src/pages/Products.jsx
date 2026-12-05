@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api/client";
+import { getCached } from "../api/client";
 import { useCart } from "../context/CartContext";
 import fallbackImage from "../media/p1.jpg";
 
@@ -9,17 +9,31 @@ export default function Products() {
   const [loading, setLoading] = useState(true);
   const { add } = useCart();
   const [toast, setToast] = useState("");
+  const [addingProductIds, setAddingProductIds] = useState(() => new Set());
+  const pendingAdds = useRef(new Set());
 
   useEffect(() => {
-    api.get("/products/")
+    getCached("/products/")
       .then(r => { setProducts(r.data); setLoading(false); })
       .catch(() => setLoading(false));
   }, []);
 
   const handleAdd = async (product) => {
-    await add(product.id, 1);
-    setToast(`✓ ${product.name} added to cart`);
-    setTimeout(() => setToast(""), 2000);
+    if (pendingAdds.current.has(product.id)) return;
+    pendingAdds.current.add(product.id);
+    setAddingProductIds(new Set(pendingAdds.current));
+    try {
+      await add(product.id, 1);
+      setToast(`✓ ${product.name} added to cart`);
+      setTimeout(() => setToast(""), 2000);
+    } catch (error) {
+      console.error("Could not add product to cart", error);
+      setToast("Could not add product to cart. Please try again.");
+      setTimeout(() => setToast(""), 3000);
+    } finally {
+      pendingAdds.current.delete(product.id);
+      setAddingProductIds(new Set(pendingAdds.current));
+    }
   };
 
   if (loading) return <div className="page-container"><p style={{textAlign: 'center'}}>Loading...</p></div>;
@@ -54,7 +68,14 @@ export default function Products() {
               <div style={{marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem'}}>
                 <span style={{fontFamily: 'var(--font-serif)', fontSize: '1.3rem', color: 'var(--green-dark)', fontWeight: '600'}}>${Number(p.price).toFixed(2)}</span>
                 <div style={{display: 'flex', gap: '0.5rem'}}>
-                  <button onClick={() => handleAdd(p)} className="btn btn-primary" style={{padding: '0.6rem 1rem', fontSize: '0.75rem'}}>Add to Cart</button>
+                  <button
+                    onClick={() => handleAdd(p)}
+                    className="btn btn-primary"
+                    style={{padding: '0.6rem 1rem', fontSize: '0.75rem'}}
+                    disabled={addingProductIds.has(p.id)}
+                  >
+                    {addingProductIds.has(p.id) ? "Adding…" : "Add to Cart"}
+                  </button>
                   <Link to={`/products/${p.id}`} className="btn btn-ghost" style={{padding: '0.6rem 1rem', fontSize: '0.75rem'}}>View</Link>
                 </div>
               </div>

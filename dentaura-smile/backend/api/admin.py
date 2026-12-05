@@ -2,15 +2,27 @@ from django.contrib import admin
 from django.utils.html import format_html
 from .models import Category, Product, CartItem, Order, Ingredient
 
-@admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
-    prepopulated_fields = {"slug": ("name",)}
+class FastModelAdmin(admin.ModelAdmin):
+    list_per_page = 50
+    show_full_result_count = False
 
-admin.site.register(CartItem)
+
+@admin.register(Category)
+class CategoryAdmin(FastModelAdmin):
+    prepopulated_fields = {"slug": ("name",)}
+    search_fields = ("name", "slug")
+
+
+@admin.register(CartItem)
+class CartItemAdmin(FastModelAdmin):
+    list_display = ("id", "product", "quantity", "created_at")
+    list_select_related = ("product",)
+    autocomplete_fields = ("product",)
+    search_fields = ("product__name",)
 
 # ---------------- ORDERS ----------------
 @admin.register(Order)
-class OrderAdmin(admin.ModelAdmin):
+class OrderAdmin(FastModelAdmin):
     list_display = ("id", "full_name", "email", "total", "status", "created_at")
     list_filter = ("status",)
     search_fields = ("full_name", "email", "phone")
@@ -31,10 +43,12 @@ class OrderAdmin(admin.ModelAdmin):
 
 # ---------------- PRODUCTS ----------------
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(FastModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     list_display = ("name", "price", "coming_soon", "category")
     list_filter = ("coming_soon", "category")
+    list_select_related = ("category",)
+    search_fields = ("name", "slug")
     readonly_fields = ("image_preview",) # ✅ Added for previewing uploads
     
     fieldsets = (
@@ -52,7 +66,7 @@ class ProductAdmin(admin.ModelAdmin):
 
 # ---------------- INGREDIENTS ----------------
 @admin.register(Ingredient)
-class IngredientAdmin(admin.ModelAdmin):
+class IngredientAdmin(FastModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
     list_display = ("number", "name", "tagline", "order", "published")
     list_editable = ("order", "published")

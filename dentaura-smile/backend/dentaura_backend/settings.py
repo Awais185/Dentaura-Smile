@@ -88,6 +88,18 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'dentaura-api-cache',
+        'TIMEOUT': 300,
+        'OPTIONS': {
+            'MAX_ENTRIES': 1000,
+        },
+        'KEY_PREFIX': 'dentaura',
+    },
+}
+
 ROOT_URLCONF = 'dentaura_backend.urls'
 
 TEMPLATES = [

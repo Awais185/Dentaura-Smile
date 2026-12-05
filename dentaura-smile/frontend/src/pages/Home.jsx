@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../api/client";
+import { getCached } from "../api/client";
 import heroImage from "../media/hero.jpg";
 import heroImage2 from "../media/hero1.jpg";
 import fallbackImage from "../media/p1.jpg";
@@ -9,7 +9,7 @@ export default function Home() {
   const [products, setProducts] = useState([]);
 
   useEffect(() => {
-    api.get("/products/")
+    getCached("/products/")
       .then(r => {
         // ✅ Reverse to get newest first, then slice to only keep the top 4
         const latestFour = [...r.data].reverse().slice(0, 4);
@@ -27,7 +27,7 @@ export default function Home() {
           <h1>Flash Your<br /><em>Perfect Smile</em></h1>
           <p className="lead">
             A botanical breakthrough for gum healing and tooth protection.
-            Formulated with green cardamom, mastic gum, and babool for a healthier, brighter smile.
+            Formulated with Miswak, Clove, and babool for a healthier, brighter smile.
           </p>
           <div className="hero-actions">
             <Link to="/products" className="btn btn-primary">Explore the Collection</Link>
@@ -39,7 +39,7 @@ export default function Home() {
           <img src={heroImage} alt="Dentaura Smile" className="hero-image" />
           <div className="hero-floating-card">
             <p>Hero Ingredient</p>
-            <strong>Green Cardamom & Mastic Gum for natural gum rejuvenation.</strong>
+            <strong>Miswak, Babool, Clove and Mint for natural gum rejuvenation.</strong>
           </div>
         </div>
       </section>

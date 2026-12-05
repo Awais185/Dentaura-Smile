@@ -12,9 +12,45 @@ function getSessionKey() {
 }
 
 const api = axios.create({
-  baseURL: "http://localhost:8000/api",
+  baseURL: import.meta.env.VITE_API_BASE_URL || "/api",
   withCredentials: true,
 });
+
+const GET_CACHE_TTL_MS = 30_000;
+const MAX_GET_CACHE_ENTRIES = 100;
+const getCache = new Map();
+const pendingGets = new Map();
+
+export function getCached(url, config = {}, ttlMs = GET_CACHE_TTL_MS) {
+  const paramsKey = JSON.stringify(config.params || {});
+  const cacheKey = `${url}?${paramsKey}`;
+  const cached = getCache.get(cacheKey);
+
+  if (cached && cached.expiresAt > Date.now()) {
+    return Promise.resolve(cached.response);
+  }
+
+  const pending = pendingGets.get(cacheKey);
+  if (pending) return pending;
+
+  const request = api.get(url, config)
+    .then((response) => {
+      if (getCache.size >= MAX_GET_CACHE_ENTRIES) {
+        getCache.delete(getCache.keys().next().value);
+      }
+      getCache.set(cacheKey, {
+        response,
+        expiresAt: Date.now() + ttlMs,
+      });
+      return response;
+    })
+    .finally(() => {
+      pendingGets.delete(cacheKey);
+    });
+
+  pendingGets.set(cacheKey, request);
+  return request;
+}
 
 // Attach the session key to every request
 api.interceptors.request.use((config) => {
