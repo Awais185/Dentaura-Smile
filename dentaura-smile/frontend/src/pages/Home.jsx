@@ -92,9 +92,9 @@ export default function Home() {
           </div>
           <div className="alchemy-list">
             <div className="alchemy-item"><h4>01. Babool</h4><p>Traditional bark used for centuries to prevent tooth decay and strengthen gum fibers.</p></div>
-            <div className="alchemy-item"><h4>02. Yellow Ochre</h4><p>Natural mineral compound that gently polishes without scratching the delicate enamel surface.</p></div>
-            <div className="alchemy-item"><h4>03. Nutmeg</h4><p>Anti-bacterial properties that combat bad breath and help maintain oral microbiome balance.</p></div>
-            <div className="alchemy-item"><h4>04. Sea Salt</h4><p>Natural disinfectant that promotes healing of minor gum irritations and neutralizes mouth acid.</p></div>
+            <div className="alchemy-item"><h4>02. Miswak Powder</h4><p>Fights bacteria, prevents plaque and tooth decay, and keeps breath naturally fresh.</p></div>
+            <div className="alchemy-item"><h4>03. Clove</h4><p>Natural pain reliever that soothes toothache and gum pain, fights germs and freshens breath instantly.</p></div>
+            <div className="alchemy-item"><h4>04. Lodhra</h4><p>Traditional herb that tightens gums, helps reduce bleeding gums and supports strong, healthy gum tissue.</p></div>
           </div>
           <div className="ritual-card">
             <h3>The Dentaura Ritual</h3>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { useCart } from "../context/CartContext";
-import logo from "../media/logo.jpeg";
+import logo from "../media/logo.png";
 
 export default function Navbar() {
   const { cart } = useCart();
@@ -15,7 +15,7 @@ export default function Navbar() {
           src={logo} 
           alt="Dentaura" 
           style={{
-            height: '56px', 
+            height: '65px', 
             width: 'auto',
             mixBlendMode: 'multiply', 
             borderRadius: '50%', 
