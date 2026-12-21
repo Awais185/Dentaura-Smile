@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { useCart } from "../context/CartContext";
+import { formatPKR } from "../utils/currency";
+import ProductPrice from "../components/ProductPrice";
 
 export default function Cart() {
   const { cart, remove } = useCart();
@@ -21,14 +23,14 @@ export default function Cart() {
                 <tr key={i.id}>
                   <td style={{fontWeight: '500'}}>{i.product.name}</td>
                   <td>{i.quantity}</td>
-                  <td>${i.subtotal.toFixed(2)}</td>
+                  <td><ProductPrice product={i.product} quantity={i.quantity} amount={i.subtotal} compact /></td>
                   <td style={{textAlign: 'right'}}><button className="link-btn" onClick={() => remove(i.id)}>Remove</button></td>
                 </tr>
               ))}
             </tbody>
           </table>
           <div className="cart-total">
-            <strong>Total: ${cart.total.toFixed(2)}</strong>
+            <strong>Total: {formatPKR(cart.total)}</strong>
             <Link to="/checkout" className="btn btn-primary">Proceed to Order →</Link>
           </div>
         </>

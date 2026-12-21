@@ -36,11 +36,24 @@ class CategorySerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     category = CategorySerializer(read_only=True)
     image = serializers.SerializerMethodField()
+    price = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        read_only=True,
+        source="discounted_price",
+    )
+    original_price = serializers.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        read_only=True,
+        source="price",
+    )
 
     class Meta:
         model = Product
         fields = ["id", "name", "slug", "tagline", "description", "price",
-                  "image", "category", "ingredients", "coming_soon"]
+                  "original_price", "discount_percentage", "image", "category",
+                  "ingredients", "coming_soon"]
 
     def get_image(self, obj):
         return _image_url(obj, self.context.get("request"))
@@ -50,7 +63,7 @@ class CartItemSerializer(serializers.ModelSerializer):
     product = ProductSerializer(read_only=True)
     subtotal = serializers.SerializerMethodField()
     def get_subtotal(self, obj):
-        return float(obj.product.price) * obj.quantity
+        return obj.product.discounted_price * obj.quantity
     class Meta:
         model = CartItem
         fields = ["id", "product", "quantity", "subtotal"]

@@ -45,14 +45,30 @@ class OrderAdmin(FastModelAdmin):
 @admin.register(Product)
 class ProductAdmin(FastModelAdmin):
     prepopulated_fields = {"slug": ("name",)}
-    list_display = ("name", "price", "coming_soon", "category")
+    list_display = (
+        "name",
+        "price",
+        "discount_percentage",
+        "coming_soon",
+        "category",
+    )
     list_filter = ("coming_soon", "category")
     list_select_related = ("category",)
     search_fields = ("name", "slug")
     readonly_fields = ("image_preview",) # ✅ Added for previewing uploads
     
     fieldsets = (
-        ("Basic Info", {"fields": ("name", "slug", "tagline", "price", "category", "coming_soon")}),
+        ("Basic Info", {
+            "fields": (
+                "name",
+                "slug",
+                "tagline",
+                "price",
+                "discount_percentage",
+                "category",
+                "coming_soon",
+            )
+        }),
         ("Description & Media", {"fields": ("image", "image_preview", "description")}), # ✅ Added image_preview
         ("Ingredients", {"fields": ("ingredients",)}),
     )

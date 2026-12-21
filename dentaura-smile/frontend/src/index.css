@@ -101,6 +101,15 @@ button { font-family: inherit; }
 .card-body h3 { font-family: var(--font-serif); font-size: 1.8rem; color: var(--green-dark); margin-bottom: 0.2rem; }
 .card-body .tagline { font-size: 0.8rem; color: var(--gold); font-weight: 600; margin-bottom: 1rem; }
 .card-body p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem; line-height: 1.6; }
+.product-price { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; margin-bottom: 1rem; }
+.product-price__discount { color: #b04a3a; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.04em; }
+.product-price__amounts { display: flex; align-items: baseline; gap: 0.65rem; flex-wrap: wrap; }
+.product-price__current { color: var(--green-dark); font-family: var(--font-serif); font-size: 1.4rem; font-weight: 600; }
+.product-price__original { color: var(--text-muted); font-size: 0.85rem; }
+.product-price--compact { display: inline-flex; margin: 0; align-items: flex-start; }
+.product-price--compact .product-price__current { font-family: var(--font-sans); font-size: 0.9rem; }
+.product-price--compact .product-price__original { font-size: 0.75rem; }
+.discount-badge { position: absolute; top: 0.85rem; right: 0.85rem; z-index: 1; display: inline-flex; align-items: center; padding: 0.4rem 0.8rem; border-radius: 999px; background: #0E4D4D; color: var(--white); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.03em; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16); }
 .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; }
 .chip { font-size: 0.7rem; padding: 0.3rem 0.8rem; background: var(--cream); border: 1px solid var(--border); border-radius: 4px; color: var(--green-dark); font-weight: 500; }
 .btn-notify { width: 100%; padding: 0.8rem; background: var(--white); border: 1px solid var(--border); border-radius: 8px; font-size: 0.85rem; font-weight: 500; color: var(--text-main); cursor: pointer; transition: 0.2s; }

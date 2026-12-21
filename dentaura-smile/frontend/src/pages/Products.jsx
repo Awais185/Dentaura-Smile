@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { getCached } from "../api/client";
 import { useCart } from "../context/CartContext";
 import fallbackImage from "../media/p1.jpg";
+import ProductPrice from "../components/ProductPrice";
+import DiscountBadge from "../components/DiscountBadge";
 
 export default function Products() {
   const [products, setProducts] = useState([]);
@@ -57,6 +59,7 @@ export default function Products() {
           <div key={p.id} className="card">
             <div className="card-img-wrapper">
               <img src={p.image || fallbackImage} alt={p.name} className="card-img" />
+              <DiscountBadge percentage={p.discount_percentage} />
             </div>
             <div className="card-body">
               <h3>{p.name}</h3>
@@ -65,9 +68,9 @@ export default function Products() {
               <div className="chips">
                 {p.ingredients?.map(i => <span key={i} className="chip">{i}</span>)}
               </div>
-              <div style={{marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem'}}>
-                <span style={{fontFamily: 'var(--font-serif)', fontSize: '1.3rem', color: 'var(--green-dark)', fontWeight: '600'}}>${Number(p.price).toFixed(2)}</span>
-                <div style={{display: 'flex', gap: '0.5rem'}}>
+              <div style={{marginTop: 'auto'}}>
+                <ProductPrice product={p} showDiscount={false} />
+                <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem'}}>
                   <button
                     onClick={() => handleAdd(p)}
                     className="btn btn-primary"

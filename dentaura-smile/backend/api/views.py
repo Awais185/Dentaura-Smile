@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import transaction
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
@@ -75,12 +77,15 @@ def category_list(request):
 def cart_view(request):
     sk = _sk(request)
     items = CartItem.objects.filter(session_key=sk).select_related("product")
-    total = sum(float(i.product.price) * i.quantity for i in items)
+    total = sum(
+        (i.product.discounted_price * i.quantity for i in items),
+        Decimal("0.00"),
+    )
     return Response({
         "items": CartItemSerializer(
             items, many=True, context={"request": request}
         ).data,
-        "total": total,
+        "total": float(total),
         "count": sum(i.quantity for i in items),
     })
 
@@ -119,9 +124,18 @@ def order_create(request):
     items = list(CartItem.objects.filter(session_key=sk).select_related("product"))
     if not items:
         return Response({"error": "Cart is empty"}, status=400)
-    snapshot = [{"product_id": i.product.id, "name": i.product.name,
-                 "qty": i.quantity, "price": float(i.product.price)} for i in items]
-    total = sum(float(i.product.price) * i.quantity for i in items)
+    snapshot = [{
+        "product_id": i.product.id,
+        "name": i.product.name,
+        "qty": i.quantity,
+        "price": str(i.product.discounted_price),
+        "original_price": str(i.product.price),
+        "discount_percentage": str(i.product.discount_percentage),
+    } for i in items]
+    total = sum(
+        (i.product.discounted_price * i.quantity for i in items),
+        Decimal("0.00"),
+    )
     data = request.data.copy()
     data["items_snapshot"] = snapshot
     data["total"] = total

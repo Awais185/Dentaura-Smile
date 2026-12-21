@@ -17,7 +17,7 @@ const api = axios.create({
 });
 
 const backendOrigin = (
-  import.meta.env.VITE_API_ORIGIN || "http://130.210.64.150:8000"
+  import.meta.env.VITE_API_ORIGIN || "http://127.0.0.1:8000"
 ).replace(/\/+$/, "");
 
 function useSecureMediaProxy(url) {

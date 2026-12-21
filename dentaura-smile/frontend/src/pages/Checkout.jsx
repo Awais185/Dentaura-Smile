@@ -2,6 +2,8 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../api/client";
 import { useCart } from "../context/CartContext";
+import { formatPKR } from "../utils/currency";
+import ProductPrice from "../components/ProductPrice";
 
 export default function Checkout() {
   const { cart, clear } = useCart();
@@ -25,7 +27,7 @@ export default function Checkout() {
   };
 
   if (cart.items.length === 0) {
-    return <div className="page-container"><h1 className="page-title">Order</h1><p style={{textAlign: 'center'}}>Cart is empty — add products first.</p></div>;
+    return <div className="page-container"><h1 className="page-title">Order</h1><p style={{textAlign: 'center'}}>Cart is empty add products first.</p></div>;
   }
 
   return (
@@ -53,12 +55,12 @@ export default function Checkout() {
             {cart.items.map(i => (
               <li key={i.id}>
                 <span>{i.product.name} × {i.quantity}</span>
-                <span>${i.subtotal.toFixed(2)}</span>
+                <ProductPrice product={i.product} quantity={i.quantity} amount={i.subtotal} compact />
               </li>
             ))}
           </ul>
           <div className="summary-total">
-            <strong>Total</strong><strong>${cart.total.toFixed(2)}</strong>
+            <strong>Total</strong><strong>{formatPKR(cart.total)}</strong>
           </div>
         </aside>
       </div>

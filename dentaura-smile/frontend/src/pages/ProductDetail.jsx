@@ -3,6 +3,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { getCached } from "../api/client";
 import { useCart } from "../context/CartContext";
 import fallbackImage from "../media/p1.jpg";
+import ProductPrice from "../components/ProductPrice";
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -54,9 +55,7 @@ export default function ProductDetail() {
             {product.ingredients?.map(i => <span key={i} className="chip">{i}</span>)}
           </div>
           
-          <p style={{fontFamily: 'var(--font-serif)', fontSize: '2rem', color: 'var(--green-dark)', fontWeight: '600', marginBottom: '2rem'}}>
-            ${Number(product.price).toFixed(2)}
-          </p>
+          <ProductPrice product={product} />
           
           <div style={{display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem'}}>
             <label style={{fontWeight: '600', fontSize: '0.9rem'}}>Quantity</label>

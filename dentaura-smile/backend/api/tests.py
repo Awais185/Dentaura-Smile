@@ -1,4 +1,5 @@
 from tempfile import TemporaryDirectory
+from decimal import Decimal
 
 from django.core.cache import cache
 from django.db import connection
@@ -105,6 +106,85 @@ class CatalogCacheTests(APITestCase):
         refreshed_response = self.client.get("/api/products/")
         self.assertEqual(refreshed_response.status_code, 200)
         self.assertEqual(refreshed_response.data[0]["name"], "Updated product")
+
+
+class ProductDiscountTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.product = Product.objects.create(
+            name="Discounted product",
+            slug="discounted-product",
+            price=Decimal("2000.00"),
+            discount_percentage=Decimal("10.00"),
+        )
+
+    def tearDown(self):
+        cache.clear()
+
+    def test_product_api_exposes_original_and_server_calculated_prices(self):
+        Product.objects.create(
+            name="Full-price product",
+            slug="full-price-product",
+            price=Decimal("900.00"),
+        )
+        response = self.client.get("/api/products/")
+
+        self.assertEqual(response.status_code, 200)
+        products = {product["slug"]: product for product in response.data}
+        product = products["discounted-product"]
+        self.assertEqual(product["original_price"], "2000.00")
+        self.assertEqual(product["price"], "1800.00")
+        self.assertEqual(product["discount_percentage"], "10.00")
+        full_price_product = products["full-price-product"]
+        self.assertEqual(full_price_product["original_price"], "900.00")
+        self.assertEqual(full_price_product["price"], "900.00")
+        self.assertEqual(full_price_product["discount_percentage"], "0.00")
+
+    def test_cart_and_order_use_discounted_price_from_server(self):
+        add_response = self.client.post(
+            "/api/cart/add/",
+            {"product_id": self.product.id, "quantity": 2},
+            format="json",
+            HTTP_X_SESSION_KEY="discount-test-cart",
+        )
+        self.assertEqual(add_response.status_code, 201)
+
+        cart_response = self.client.get(
+            "/api/cart/",
+            HTTP_X_SESSION_KEY="discount-test-cart",
+        )
+        self.assertEqual(cart_response.data["total"], 3600.0)
+        self.assertEqual(
+            cart_response.data["items"][0]["subtotal"],
+            Decimal("3600.00"),
+        )
+
+        order_response = self.client.post(
+            "/api/orders/",
+            {
+                "full_name": "Test Customer",
+                "email": "customer@example.com",
+                "phone": "03000000000",
+                "address": "123 Test Street",
+                "city": "Lahore",
+                "total": "1.00",
+            },
+            format="json",
+            HTTP_X_SESSION_KEY="discount-test-cart",
+        )
+        self.assertEqual(order_response.status_code, 201)
+        self.assertEqual(order_response.data["total"], "3600.00")
+        self.assertEqual(
+            order_response.data["items_snapshot"][0],
+            {
+                "product_id": self.product.id,
+                "name": "Discounted product",
+                "qty": 2,
+                "price": "1800.00",
+                "original_price": "2000.00",
+                "discount_percentage": "10.00",
+            },
+        )
 
 
 class AdminListPerformanceTests(TestCase):

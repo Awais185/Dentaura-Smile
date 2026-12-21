@@ -4,6 +4,8 @@ import { getCached } from "../api/client";
 import heroImage from "../media/hero.jpg";
 import heroImage2 from "../media/hero1.jpg";
 import fallbackImage from "../media/p1.jpg";
+import ProductPrice from "../components/ProductPrice";
+import DiscountBadge from "../components/DiscountBadge";
 
 export default function Home() {
   const [products, setProducts] = useState([]);
@@ -62,6 +64,7 @@ export default function Home() {
                   alt={p.name}
                   className="card-img"
                 />
+                <DiscountBadge percentage={p.discount_percentage} />
                 {p.coming_soon && <span className="pill-coming-soon">Coming Soon</span>}
               </div>
               <div className="card-body">
@@ -71,6 +74,7 @@ export default function Home() {
                 <div className="chips">
                   {p.ingredients?.map(i => <span key={i} className="chip">{i}</span>)}
                 </div>
+                <ProductPrice product={p} showDiscount={false} />
                 <Link to={`/products/${p.id}`} className="btn-notify" style={{textAlign: 'center', display: 'block'}}>
                   View Product
                 </Link>
@@ -112,9 +116,9 @@ export default function Home() {
       {/* BEGIN RITUAL */}
       <section className="begin-ritual">
         <h2>Begin Your Ritual</h2>
-        <p>The Healing Powder, the Herbal Toothpaste, and the complete duo are launching soon. Write to us and we'll tell you the moment they're available.</p>
+        <p>The Healing Powder has launched. Herbal Toothpaste and the Complete Duo are coming soon.</p>
         <div className="ritual-cards">
-          <div className="ritual-box"><h4>Powder</h4><span>COMING SOON</span></div>
+          <div className="ritual-box"><h4>Powder</h4><span>LAUNCHED</span></div>
           <div className="ritual-box"><h4>Herbal Toothpaste</h4><span>COMING SOON</span></div>
           <div className="ritual-box active"><h4>Complete Duo</h4><span>COMING SOON</span></div>
         </div>

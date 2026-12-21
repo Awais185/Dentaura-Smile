@@ -19,8 +19,8 @@ export default function Footer() {
           <h4>Contact</h4>
           <ul>
             <li>Lahore, Pakistan</li>
-            {/* <li>@gmail.com</li> */}
             <li>+92 305-4432854</li>
+            <li><a href="mailto:mehwishalisher10@gmail.com">mehwishalisher10@gmail.com</a></li>
           </ul>
         </div>
       </div>
