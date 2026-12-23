@@ -20,7 +20,7 @@ export default function Footer() {
           <ul>
             <li>Lahore, Pakistan</li>
             <li>+92 305-4432854</li>
-            <li><a href="mailto:mehwishalisher10@gmail.com">mehwishalisher10@gmail.com</a></li>
+            <li><a href="mailto:dentaurasmile@gmail.com">dentaurasmile@gmail.com</a></li>
           </ul>
         </div>
       </div>
