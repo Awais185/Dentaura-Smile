@@ -16,15 +16,11 @@ const api = axios.create({
   withCredentials: true,
 });
 
-const backendOrigin = (
-  import.meta.env.VITE_API_ORIGIN || "http://127.0.0.1:8000"
-).replace(/\/+$/, "");
-
 function useSecureMediaProxy(url) {
-  const mediaPrefix = `${backendOrigin}/media/`;
-  return typeof url === "string" && url.startsWith(mediaPrefix)
-    ? url.slice(backendOrigin.length)
-    : url;
+  if (typeof url !== "string") return url;
+
+  const mediaUrl = url.match(/^https?:\/\/[^/]+(\/media\/.*)$/i);
+  return mediaUrl ? mediaUrl[1] : url;
 }
 
 function rewriteImageUrls(value) {
